@@ -1,0 +1,9 @@
+node_modules/
+cdk.out/
+dist/
+coverage/
+*.js
+!vitest.config.js
+*.d.ts
+.env
+.DS_Store
