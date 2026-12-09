@@ -35,7 +35,7 @@ export class SecurityHub extends Construct {
       const cfn = new securityhub.CfnStandard(this, standard.split("/")[0]!, {
         standardsArn: `arn:${partition}:securityhub:${region}::standards/${standard}`,
       });
-      cfn.addDependency(this.hub);
+      cfn.addResourceDependency(this.hub);
       return cfn;
     });
   }
