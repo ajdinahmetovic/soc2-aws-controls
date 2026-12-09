@@ -86,7 +86,7 @@ export class ConfigRecorder extends Construct {
       s3BucketName: this.bucket.bucketName,
       configSnapshotDeliveryProperties: { deliveryFrequency: "TwentyFour_Hours" },
     });
-    this.deliveryChannel.addDependency(this.recorder);
+    this.deliveryChannel.addResourceDependency(this.recorder);
     if (this.bucket.policy) {
       this.deliveryChannel.node.addDependency(this.bucket.policy);
     }
