@@ -6,3 +6,4 @@ coverage/
 *.d.ts
 .env
 .DS_Store
+/evidence/
