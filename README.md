@@ -11,6 +11,7 @@ Status: in development.
 - Security Hub with AWS Foundational Security Best Practices and CIS 3.0
 - GuardDuty with S3 protection. Other protection plans are opt-in.
 - Alerts for new HIGH and CRITICAL findings and non-compliant control rules, delivered to SNS, email and Slack
+- Evidence CLI that exports compliance, findings and IAM state into a hashed bundle
 
 ## Requirements
 
@@ -47,11 +48,36 @@ Context:
 npx cdk deploy -c alertEmails=secops@example.com -c slackWorkspaceId=T0123 -c slackChannelId=C0123
 ```
 
+## Evidence
+
+Read-only. Requires the `SecurityAudit` managed policy.
+
+```sh
+npm run evidence -- --region eu-central-1 --out evidence
+```
+
+```
+evidence/<account>-<region>-<timestamp>/
+  summary.md                       Rule status per SOC 2 criterion, open findings by severity
+  config-compliance.json           Rule compliance and non-compliant resources
+  securityhub-standards.json
+  securityhub-open-findings.json
+  guardduty-detectors.json
+  cloudtrail-trails.json
+  iam-credential-report.csv
+  iam-password-policy.json
+  iam-account-summary.json
+  manifest.json                    SHA-256 per file
+```
+
+`--strict` exits 2 when any control rule is non-compliant.
+
 | Script | |
 |---|---|
 | `npm run build` | Type check |
 | `npm test` | Unit tests and cdk-nag |
 | `npm run docs:controls` | Regenerate `docs/controls.md` |
+| `npm run evidence` | Collect an evidence bundle |
 
 ## Layout
 
@@ -59,6 +85,7 @@ npx cdk deploy -c alertEmails=secops@example.com -c slackWorkspaceId=T0123 -c sl
 bin/app.ts                      CDK app, cdk-nag
 lib/controls.ts                 Control catalog
 lib/constructs/                 Config, rules, Security Hub, GuardDuty, alerts
+tools/evidence/                 Evidence CLI
 docs/adr/                       Architecture decision records
 ```
 
