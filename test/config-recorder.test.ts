@@ -37,9 +37,11 @@ describe("ConfigRecorder", () => {
     }
   });
 
-  it("creates the delivery channel after the recorder", () => {
+  it("does not make the delivery channel wait for the recorder", () => {
     const channel = Object.values(template.findResources("AWS::Config::DeliveryChannel"))[0];
     const recorderId = Object.keys(template.findResources("AWS::Config::ConfigurationRecorder"))[0];
-    expect(channel?.DependsOn).toContain(recorderId);
+    const policyId = Object.keys(template.findResources("AWS::S3::BucketPolicy")).find((id) => id.startsWith("ConfigBucketPolicy"));
+    expect(channel?.DependsOn).not.toContain(recorderId);
+    expect(channel?.DependsOn).toContain(policyId);
   });
 });
