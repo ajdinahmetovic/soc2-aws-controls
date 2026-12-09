@@ -33,6 +33,9 @@ const result = await collectEvidence({
   out: values.out,
   prefix: values.prefix,
   tool: `${pkg.name}@${pkg.version}`,
+}).catch((err: Error) => {
+  process.stderr.write(`error: ${err.name}: ${err.message}\n`);
+  process.exit(1);
 });
 
 const nonCompliant = result.rules.filter((r) => r.compliance === "NON_COMPLIANT");
