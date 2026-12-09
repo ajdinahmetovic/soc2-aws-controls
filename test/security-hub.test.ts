@@ -19,4 +19,12 @@ describe("SecurityHub", () => {
     expect(arns.some((a) => a.includes("cis-aws-foundations-benchmark/v/3.0.0"))).toBe(true);
     for (const s of standards) expect(s.DependsOn).toContain(hubId);
   });
+
+  it("enables the hub after the config recorder and delivery channel", () => {
+    const hub = Object.values(template.findResources("AWS::SecurityHub::Hub"))[0];
+    const ids = ["AWS::Config::ConfigurationRecorder", "AWS::Config::DeliveryChannel"].map(
+      (type) => Object.keys(template.findResources(type))[0],
+    );
+    expect(hub?.DependsOn).toEqual(expect.arrayContaining(ids));
+  });
 });

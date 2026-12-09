@@ -30,6 +30,7 @@ export class Soc2ControlsStack extends Stack {
       recorder: this.configRecorder.recorder,
     });
     this.securityHub = new SecurityHub(this, "SecurityHub", props.securityHub);
+    this.securityHub.node.addDependency(this.configRecorder);
     this.guardDuty = new GuardDuty(this, "GuardDuty", props.guardDuty);
     this.alerts = new FindingAlerts(this, "Alerts", props.alerts);
   }
