@@ -39,4 +39,21 @@ describe("FindingAlerts", () => {
     });
     custom.hasResourceProperties("AWS::SNS::Subscription", { Protocol: "email", Endpoint: "secops@example.com" });
   });
+
+  it("adds a notification-only Slack channel when configured", () => {
+    const stack = new Soc2ControlsStack(newApp(), "Slack", {
+      alerts: { slack: { workspaceId: "T00000000", channelId: "C00000000" } },
+    });
+    const custom = Template.fromStack(stack);
+    custom.hasResourceProperties("AWS::Chatbot::SlackChannelConfiguration", {
+      SlackWorkspaceId: "T00000000",
+      SlackChannelId: "C00000000",
+      LoggingLevel: "ERROR",
+      GuardrailPolicies: [Match.objectLike({ "Fn::Join": Match.arrayWith([Match.arrayWith([":iam::aws:policy/AWSDenyAll"])]) })],
+    });
+  });
+
+  it("omits Slack by default", () => {
+    template.resourceCountIs("AWS::Chatbot::SlackChannelConfiguration", 0);
+  });
 });

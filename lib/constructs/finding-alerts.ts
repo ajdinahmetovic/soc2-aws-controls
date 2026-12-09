@@ -1,6 +1,8 @@
-import { Duration } from "aws-cdk-lib";
+import { Duration, Stack } from "aws-cdk-lib";
+import * as chatbot from "aws-cdk-lib/aws-chatbot";
 import * as events from "aws-cdk-lib/aws-events";
 import * as targets from "aws-cdk-lib/aws-events-targets";
+import * as iam from "aws-cdk-lib/aws-iam";
 import * as kms from "aws-cdk-lib/aws-kms";
 import * as sns from "aws-cdk-lib/aws-sns";
 import * as subscriptions from "aws-cdk-lib/aws-sns-subscriptions";
@@ -15,6 +17,8 @@ export interface FindingAlertsProps {
   /** Config rule name prefix that alerts on NON_COMPLIANT. Default: soc2-. */
   readonly configRulePrefix?: string;
   readonly emails?: readonly string[];
+  /** Workspace must be authorized in the AWS Chatbot console first. */
+  readonly slack?: { readonly workspaceId: string; readonly channelId: string };
 }
 
 /**
@@ -71,6 +75,17 @@ export class FindingAlerts extends Construct {
 
     for (const email of props.emails ?? []) {
       this.topic.addSubscription(new subscriptions.EmailSubscription(email));
+    }
+
+    if (props.slack) {
+      new chatbot.SlackChannelConfiguration(this, "Slack", {
+        slackChannelConfigurationName: `${Stack.of(this).stackName}-alerts`,
+        slackWorkspaceId: props.slack.workspaceId,
+        slackChannelId: props.slack.channelId,
+        notificationTopics: [this.topic],
+        guardrailPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName("AWSDenyAll")],
+        loggingLevel: chatbot.LoggingLevel.ERROR,
+      });
     }
   }
 }
