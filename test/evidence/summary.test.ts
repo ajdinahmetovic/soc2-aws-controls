@@ -45,6 +45,12 @@ describe("renderSummary", () => {
     expect(md).toContain("| CRITICAL | 0 |");
   });
 
+  it("marks security hub as not enabled", () => {
+    const disabled = renderSummary(metadata, controls, [], null, "soc2-");
+    expect(disabled).toContain("Not enabled in this region.");
+    expect(disabled).not.toContain("| CRITICAL |");
+  });
+
   it("includes bundle metadata", () => {
     expect(md).toContain("| Account | 111111111111 |");
   });

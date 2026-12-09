@@ -1,4 +1,5 @@
 import {
+  InvalidAccessException,
   paginateGetEnabledStandards,
   paginateGetFindings,
   type SecurityHubClient,
@@ -22,12 +23,20 @@ const eq = (Value: string) => ({ Value, Comparison: StringFilterComparison.EQUAL
 
 export async function collectSecurityHub(
   client: SecurityHubClient,
-): Promise<{ findings: OpenFinding[]; artifacts: Artifact[] }> {
+): Promise<{ findings: OpenFinding[] | null; artifacts: Artifact[] }> {
   const standards = [];
-  for await (const page of paginateGetEnabledStandards({ client }, {})) {
-    for (const s of page.StandardsSubscriptions ?? []) {
-      standards.push({ arn: s.StandardsArn, status: s.StandardsStatus });
+  try {
+    for await (const page of paginateGetEnabledStandards({ client }, {})) {
+      for (const s of page.StandardsSubscriptions ?? []) {
+        standards.push({ arn: s.StandardsArn, status: s.StandardsStatus });
+      }
     }
+  } catch (err) {
+    if (!(err instanceof InvalidAccessException)) throw err;
+    return {
+      findings: null,
+      artifacts: [json("securityhub-standards.json", { enabled: false, standards })],
+    };
   }
 
   const findings: OpenFinding[] = [];
@@ -53,6 +62,9 @@ export async function collectSecurityHub(
 
   return {
     findings,
-    artifacts: [json("securityhub-standards.json", standards), json("securityhub-open-findings.json", findings)],
+    artifacts: [
+      json("securityhub-standards.json", { enabled: true, standards }),
+      json("securityhub-open-findings.json", findings),
+    ],
   };
 }

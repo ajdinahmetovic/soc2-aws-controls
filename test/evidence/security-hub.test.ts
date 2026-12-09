@@ -2,6 +2,7 @@ import {
   type AwsSecurityFinding,
   GetEnabledStandardsCommand,
   GetFindingsCommand,
+  InvalidAccessException,
   SecurityHubClient,
   type SeverityLabel,
 } from "@aws-sdk/client-securityhub";
@@ -32,7 +33,7 @@ describe("collectSecurityHub", () => {
 
     const { findings, artifacts } = await collectSecurityHub(new SecurityHubClient({}));
 
-    expect(findings.map((f) => [f.id, f.severity, f.control])).toEqual([
+    expect(findings?.map((f) => [f.id, f.severity, f.control])).toEqual([
       ["f1", "HIGH", "S3.8"],
       ["f2", "LOW", "S3.8"],
     ]);
@@ -40,6 +41,23 @@ describe("collectSecurityHub", () => {
     expect(filters?.RecordState).toEqual([{ Value: "ACTIVE", Comparison: "EQUALS" }]);
     expect(filters?.WorkflowStatus?.map((f) => f.Value)).toEqual(["NEW", "NOTIFIED"]);
     expect(artifacts.map((a) => a.name)).toEqual(["securityhub-standards.json", "securityhub-open-findings.json"]);
+  });
+
+  it("returns null findings when the account is not subscribed", async () => {
+    hub
+      .on(GetEnabledStandardsCommand)
+      .rejects(new InvalidAccessException({ message: "not subscribed", $metadata: {} }));
+
+    const { findings, artifacts } = await collectSecurityHub(new SecurityHubClient({}));
+
+    expect(findings).toBeNull();
+    expect(hub.commandCalls(GetFindingsCommand)).toHaveLength(0);
+    expect(JSON.parse(artifacts[0]?.body ?? "")).toEqual({ enabled: false, standards: [] });
+  });
+
+  it("rethrows other errors", async () => {
+    hub.on(GetEnabledStandardsCommand).rejects(new Error("throttled"));
+    await expect(collectSecurityHub(new SecurityHubClient({}))).rejects.toThrow("throttled");
   });
 });
 

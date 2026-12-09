@@ -9,7 +9,7 @@ export function renderSummary(
   metadata: BundleMetadata,
   controls: readonly Control[],
   rules: readonly RuleCompliance[],
-  findings: readonly OpenFinding[],
+  findings: readonly OpenFinding[] | null,
   prefix: string,
 ): string {
   const byRule = new Map(rules.map((r) => [r.rule, r]));
@@ -38,11 +38,15 @@ export function renderSummary(
     }
   }
 
-  const counts = new Map<string, number>();
-  for (const f of findings) counts.set(f.severity, (counts.get(f.severity) ?? 0) + 1);
-
-  lines.push("", "## Security Hub open findings", "", "| Severity | Count |", "|---|---|");
-  for (const severity of severityOrder) lines.push(`| ${severity} | ${counts.get(severity) ?? 0} |`);
+  lines.push("", "## Security Hub open findings", "");
+  if (findings === null) {
+    lines.push("Not enabled in this region.");
+  } else {
+    const counts = new Map<string, number>();
+    for (const f of findings) counts.set(f.severity, (counts.get(f.severity) ?? 0) + 1);
+    lines.push("| Severity | Count |", "|---|---|");
+    for (const severity of severityOrder) lines.push(`| ${severity} | ${counts.get(severity) ?? 0} |`);
+  }
 
   lines.push("", "File digests are in `manifest.json`.", "");
   return lines.join("\n");
