@@ -44,6 +44,9 @@ export class FindingAlerts extends Construct {
     });
 
     const minimum = severities.indexOf(props.minimumSeverity ?? "HIGH");
+    if (minimum < 0) {
+      throw new Error(`minimumSeverity must be one of ${severities.join(", ")}`);
+    }
     new events.Rule(this, "SecurityHubFindings", {
       description: "New active Security Hub findings at or above the minimum severity",
       eventPattern: {

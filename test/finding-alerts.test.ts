@@ -1,5 +1,5 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Soc2ControlsStack } from "../lib/soc2-controls-stack.js";
 import { newApp, synth } from "./helpers.js";
 
@@ -55,5 +55,11 @@ describe("FindingAlerts", () => {
 
   it("omits Slack by default", () => {
     template.resourceCountIs("AWS::Chatbot::SlackChannelConfiguration", 0);
+  });
+
+  it("rejects an unknown minimum severity", () => {
+    expect(() => new Soc2ControlsStack(newApp(), "Bad", { alerts: { minimumSeverity: "SEVERE" as never } })).toThrow(
+      /minimumSeverity/,
+    );
   });
 });
