@@ -12,7 +12,8 @@
     "test": "vitest run",
     "synth": "cdk synth",
     "diff": "cdk diff",
-    "deploy": "cdk deploy --all"
+    "deploy": "cdk deploy --all",
+    "docs:controls": "tsx scripts/controls-doc.ts"
   },
   "dependencies": {
     "aws-cdk-lib": "2.278.0",
