@@ -33,12 +33,16 @@ export class ConfigRecorder extends Construct {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       objectOwnership: s3.ObjectOwnership.BUCKET_OWNER_ENFORCED,
       enforceSSL: true,
-      lifecycleRules: [{ expiration: retention }],
+      versioned: true,
+      lifecycleRules: [{ expiration: retention, noncurrentVersionExpiration: Duration.days(30) }],
       removalPolicy: RemovalPolicy.RETAIN,
     });
     Validations.of(accessLogs).acknowledge({
       id: "AwsSolutions-S1",
       reason: "Server access log target bucket.",
+    });
+    (accessLogs.node.defaultChild as s3.CfnBucket).addMetadata("checkov", {
+      skip: [{ id: "CKV_AWS_18", comment: "Server access log target bucket." }],
     });
 
     this.bucket = new s3.Bucket(this, "Bucket", {
