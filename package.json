@@ -13,7 +13,8 @@
     "synth": "cdk synth",
     "diff": "cdk diff",
     "deploy": "cdk deploy --all",
-    "docs:controls": "tsx scripts/controls-doc.ts"
+    "docs:controls": "tsx scripts/controls-doc.ts",
+    "evidence": "tsx tools/evidence/cli.ts"
   },
   "dependencies": {
     "@aws-sdk/client-cloudtrail": "3.1187.0",
